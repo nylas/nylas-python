@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Optional, List, Literal
+from typing import Optional, List, Literal, Union
 
 from dataclasses_json import dataclass_json
 from typing_extensions import TypedDict, NotRequired
@@ -25,6 +25,10 @@ class URLForAuthenticationConfig(TypedDict):
         redirect_uri: Redirect URI of the integration.
         provider: The integration provider type that you already had set up with Nylas for this application.
             If not set, the user is directed to the Hosted Login screen and prompted to select a provider.
+            Pass a list to offer only those providers, in that order, on the Hosted Login screen.
+            A list is sent as a comma-separated value.
+        lock_provider: If set to true, the Hosted Login screen offers only the providers in `provider`,
+            and the user can't choose any other provider. Requires `provider` to be set.
         access_type: If the exchange token should return a refresh token too.
             Not suitable for client side or JavaScript apps.
         prompt: The prompt parameter is used to force the consent screen to be displayed even if the user
@@ -42,7 +46,8 @@ class URLForAuthenticationConfig(TypedDict):
 
     client_id: str
     redirect_uri: str
-    provider: NotRequired[Provider]
+    provider: NotRequired[Union[Provider, List[Provider]]]
+    lock_provider: NotRequired[bool]
     access_type: NotRequired[AccessType]
     prompt: NotRequired[Prompt]
     scope: NotRequired[List[str]]

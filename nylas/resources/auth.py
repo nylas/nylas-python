@@ -35,6 +35,12 @@ def _build_query(config: dict) -> dict:
     if "scope" in config:
         config["scope"] = " ".join(config["scope"])
 
+    if isinstance(config.get("provider"), list):
+        config["provider"] = ",".join(config["provider"])
+
+    if "lock_provider" in config:
+        config["lock_provider"] = "true" if config["lock_provider"] else "false"
+
     if config.pop("smtp_required", None):
         config["options"] = "smtp_required"
 

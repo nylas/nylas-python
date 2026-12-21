@@ -1,5 +1,9 @@
 nylas-python Changelog
 ======================
+Unreleased
+----------
+* Added `lock_provider` to `URLForAuthenticationConfig` for `url_for_oauth2` and `url_for_oauth2_pkce`. With `lock_provider=True`, the Hosted Authentication page offers only the providers in `provider`. `provider` now also accepts a list, sent as a comma-separated value
+
 v6.19.0
 ----------
 * Added Events batch endpoint (Google and Microsoft): `events.batch()` runs create, update, and delete operations in one `POST /v3/grants/{grant_id}/events/batch` request, with the `BatchEventsRequest`, `BatchEventsQueryParams`, and `BatchEventResult` models. A partial failure (HTTP 207) returns the per-operation results instead of raising an error
