@@ -61,6 +61,26 @@ class TestAuth:
         result = _build_query(config)
         assert "options" not in result
 
+    def test_build_query_joins_provider_list(self):
+        result = _build_query({"foo": "bar", "provider": ["google", "microsoft"]})
+        assert result["provider"] == "google,microsoft"
+
+    def test_build_query_keeps_single_provider(self):
+        result = _build_query({"foo": "bar", "provider": "icloud"})
+        assert result["provider"] == "icloud"
+
+    def test_build_query_lock_provider_true(self):
+        result = _build_query({"provider": "icloud", "lock_provider": True})
+        assert result["lock_provider"] == "true"
+
+    def test_build_query_lock_provider_false(self):
+        result = _build_query({"provider": "icloud", "lock_provider": False})
+        assert result["lock_provider"] == "false"
+
+    def test_build_query_lock_provider_omitted(self):
+        result = _build_query({"provider": "icloud"})
+        assert "lock_provider" not in result
+
     def test_build_query_with_pkce(self):
         config = {
             "foo": "bar",
@@ -191,6 +211,64 @@ class TestAuth:
             url
             == "https://test.nylas.com/v3/connect/auth?client_id=abc-123&redirect_uri=https%3A//example.com/oauth/callback&scope=Mail.Read%20User.Read&login_hint=test%40outlook.com&provider=microsoft&state=abc-123-state&credential_id=cred-abc-123&response_type=code&access_type=online"
         )
+
+    def test_url_for_oauth2_with_locked_provider_list(self, http_client):
+        auth = Auth(http_client)
+        config = {
+            "client_id": "abc-123",
+            "redirect_uri": "https://example.com/oauth/callback",
+            "provider": ["google", "icloud"],
+            "lock_provider": True,
+            "state": "abc-123-state",
+        }
+
+        url = auth.url_for_oauth2(config)
+
+        assert (
+            url
+            == "https://test.nylas.com/v3/connect/auth?client_id=abc-123&redirect_uri=https%3A//example.com/oauth/callback&provider=google%2Cicloud&lock_provider=true&state=abc-123-state&response_type=code&access_type=online"
+        )
+
+    def test_url_for_oauth2_with_single_locked_provider(self, http_client):
+        auth = Auth(http_client)
+        config = {
+            "client_id": "abc-123",
+            "redirect_uri": "https://example.com/oauth/callback",
+            "provider": "icloud",
+            "lock_provider": True,
+        }
+
+        url = auth.url_for_oauth2(config)
+
+        assert "&provider=icloud&lock_provider=true&" in url
+
+    def test_url_for_oauth2_without_lock_provider(self, http_client):
+        auth = Auth(http_client)
+        config = {
+            "client_id": "abc-123",
+            "redirect_uri": "https://example.com/oauth/callback",
+            "provider": "icloud",
+        }
+
+        url = auth.url_for_oauth2(config)
+
+        assert "lock_provider" not in url
+
+    @mock.patch("uuid.uuid4")
+    def test_url_for_oauth2_pkce_with_lock_provider(self, mock_uuid4, http_client):
+        mock_uuid4.return_value = "nylas"
+        auth = Auth(http_client)
+        config = {
+            "client_id": "abc-123",
+            "redirect_uri": "https://example.com/oauth/callback",
+            "provider": ["google", "microsoft"],
+            "lock_provider": True,
+        }
+
+        result = auth.url_for_oauth2_pkce(config)
+
+        assert "&provider=google%2Cmicrosoft&lock_provider=true&" in result.url
+        assert "code_challenge_method=s256" in result.url
 
     def test_exchange_code_for_token(self, http_client_token_exchange):
         auth = Auth(http_client_token_exchange)
