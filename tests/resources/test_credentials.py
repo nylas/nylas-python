@@ -18,6 +18,46 @@ class TestCredentials:
         assert credential.created_at == 1617817109
         assert credential.updated_at == 1617817109
 
+    def test_certificate_credential_deserialization(self):
+        credential_json = {
+            "id": "cert-cred-id",
+            "name": "Dashboard certificate",
+            "credential_type": "connectorcertificate",
+            "certificate_expires_at": 1798761600,
+            "thumbprint": "A1B2C3D4E5F6",
+            "created_at": 1763900000,
+            "updated_at": 1763900000,
+        }
+
+        credential = Credential.from_dict(credential_json)
+
+        assert credential.credential_type == "connectorcertificate"
+        assert credential.certificate_expires_at == 1798761600
+        assert credential.thumbprint == "A1B2C3D4E5F6"
+
+    def test_admin_consent_certificate_credential_deserialization(self):
+        credential = Credential.from_dict(
+            {
+                "id": "cert-cred-id",
+                "name": "Dashboard admin consent certificate",
+                "credential_type": "adminconsentcertificate",
+                "certificate_expires_at": 1798761600,
+                "thumbprint": "F6E5D4C3B2A1",
+            }
+        )
+
+        assert credential.credential_type == "adminconsentcertificate"
+        assert credential.certificate_expires_at == 1798761600
+        assert credential.thumbprint == "F6E5D4C3B2A1"
+
+    def test_non_certificate_credential_has_no_certificate_fields(self):
+        credential = Credential.from_dict(
+            {"id": "sa-id", "name": "SA", "credential_type": "serviceaccount"}
+        )
+
+        assert credential.certificate_expires_at is None
+        assert credential.thumbprint is None
+
     def test_list_credentials(self, http_client_list_response):
         credentials = Credentials(http_client_list_response)
 

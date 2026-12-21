@@ -1,5 +1,9 @@
 nylas-python Changelog
 ======================
+Unreleased
+----------
+* Added `certificate_expires_at` and `thumbprint` to the `Credential` model, and the `connectorcertificate` and `adminconsentcertificate` values to `CredentialType`, for certificate credentials created in the Nylas Dashboard
+
 v6.19.0
 ----------
 * Added Events batch endpoint (Google and Microsoft): `events.batch()` runs create, update, and delete operations in one `POST /v3/grants/{grant_id}/events/batch` request, with the `BatchEventsRequest`, `BatchEventsQueryParams`, and `BatchEventResult` models. A partial failure (HTTP 207) returns the per-operation results instead of raising an error

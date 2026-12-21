@@ -4,8 +4,19 @@ from typing import Dict, Optional, Literal, Union
 from dataclasses_json import dataclass_json
 from typing_extensions import TypedDict, Protocol, NotRequired
 
-CredentialType = Literal["adminconsent", "serviceaccount", "connector"]
-"""The alias for the different types of credentials that can be created."""
+CredentialType = Literal[
+    "adminconsent",
+    "serviceaccount",
+    "connector",
+    "connectorcertificate",
+    "adminconsentcertificate",
+]
+"""
+The alias for the different types of credentials.
+
+`connectorcertificate` and `adminconsentcertificate` are certificate-based credentials.
+They can only be created from the Nylas Dashboard, so the API returns them but can't create them.
+"""
 
 
 @dataclass_json
@@ -20,6 +31,10 @@ class Credential:
     hashed_data: Hashed value of the credential that you created
     created_at: Timestamp of when the credential was created
     updated_at: Timestamp of when the credential was updated;
+    certificate_expires_at: The certificate expiration date as a Unix timestamp.
+        Returned only when `credential_type` is `connectorcertificate` or `adminconsentcertificate`.
+    thumbprint: The certificate thumbprint.
+        Returned only when `credential_type` is `connectorcertificate` or `adminconsentcertificate`.
     """
 
     id: str
@@ -28,6 +43,8 @@ class Credential:
     hashed_data: Optional[str] = None
     created_at: Optional[int] = None
     updated_at: Optional[int] = None
+    certificate_expires_at: Optional[int] = None
+    thumbprint: Optional[str] = None
 
 
 class MicrosoftAdminConsentSettings(Protocol):
